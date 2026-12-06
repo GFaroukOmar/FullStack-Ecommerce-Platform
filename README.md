@@ -4,6 +4,12 @@
 
 **Explore the complete project presentation, architecture diagrams, database design, development process, and application demonstration.**
 
+## 🚀 See Live Demo
+
+**[▶ VIEW LIVE DEMO](http://localhost)**
+
+Explore the application in action and discover its storefront, product management, checkout process, and administrative dashboard.
+
 ---
 
 ## Overview
@@ -97,6 +103,7 @@ The platform has been sold in several copies and continues to be maintained and 
 ## Main Features
 
 ### Storefront
+
 - Product browsing, categories, search, and filters.
 - Product variations by attributes such as colour and size.
 - Variation-specific images and stock.
@@ -105,6 +112,7 @@ The platform has been sold in several copies and continues to be maintained and 
 - Guest checkout.
 
 ### Product & Media Management
+
 - Product and category management.
 - Attribute and variation management.
 - Shared media library.
@@ -113,6 +121,7 @@ The platform has been sold in several copies and continues to be maintained and 
 - Stock limits per product and variation.
 
 ### Orders & Payments
+
 - Shopping cart and checkout.
 - Stripe and PayPal payments.
 - Cash on delivery.
@@ -121,12 +130,14 @@ The platform has been sold in several copies and continues to be maintained and 
 - Historical price snapshots.
 
 ### Shipping & Fulfilment
+
 - Country and state-based shipping rules.
 - Live FedEx rates.
 - Shipment creation.
 - Shipping labels and tracking numbers.
 
 ### Administration & Analytics
+
 - Sales over time.
 - Top-selling products.
 - Recent orders.
@@ -168,6 +179,7 @@ I was the sole engineer and handled the complete project:
 The platform has been sold in several copies and is maintained independently.
 
 Ongoing work includes:
+
 - Bug fixes and improvements.
 - Customer feedback and feature updates.
 - Database migrations designed to preserve existing store data.
