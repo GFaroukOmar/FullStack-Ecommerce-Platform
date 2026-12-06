@@ -1,0 +1,109 @@
+.shop-hero .bread-cramp{
+    display:flex;
+    gap:8px;
+}
+.shop-hero{
+    display:flex;
+    flex-direction:column;
+    align-items: center;
+    justify-content: center;
+    gap:24px;
+    height:70vh;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-size: cover;
+
+}
+.shop-page .filter-products-container{
+    margin-top:16px;
+    display:flex;
+    /*gap:8px;*/
+}
+.shop-page .upper{
+    /*top:0;*/
+    /*right:0;*/
+    /*position:absolute;*/
+    display:flex;
+    gap:8px;
+    justify-content:space-between;
+}
+
+
+div.shop-page.container > div.upper > svg{
+    cursor:pointer;
+}
+div.shop-page.container > div.upper > svg:hover{
+    background-color:black;
+}
+
+.shop-page .upper-filter .categories-select .p-treeselect, .p-treeselect-label-container,.p-inputwraper-focus	{
+    outline:none !important;
+    border:none !important;
+
+}
+.shop-page .upper-filter .categories-select{
+        width:262px;
+        height:48px;
+        padding:8px;
+
+        /*text-align: center;*/
+
+    }
+    .shop-page .upper-filter {
+
+        align-items:center;
+        gap:16px;
+        margin-bottom:8px;
+        display:flex;
+    }
+    .filter-products-container .side-filter{
+        /*padding:0 0 0 16px;*/
+        width:15%;
+        /* border-right:1px solid black; */
+    }
+    /*products container*/
+    .filter-products-container .products-wrapper{
+        display:flex;
+        background-color:black;
+        width:100%;
+        justify-content:center;
+    }
+    .filter-products-container .products-container{
+
+        width:100%;
+
+        display:flex;
+        flex-wrap:wrap;
+        gap:2px;
+        justify-content:flex-start;
+
+    }
+
+
+
+    @media (max-width: 1025px) {
+
+        .upper .categories-select{
+            visibility:visible;
+        }
+        .filter-products-container .products-container{
+            justify-content:center;
+        }
+        .filter-products-container .side-filter{
+            display:none;
+
+        }
+        .shop-page .upper{
+            display:flex;
+        }
+
+    }
+
+    @media (max-width: 767px) {
+        .shop-page .product-card-1{
+            margin-bottom:24px
+        }
+        .filter-products-container .products-container{
+            gap:8px
+        }
+    }

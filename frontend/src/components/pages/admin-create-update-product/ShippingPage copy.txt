@@ -1,0 +1,455 @@
+import React, { useEffect, useMemo, useState } from "react";
+
+import { TreeSelect } from 'primereact/treeselect';
+// import { NodeService } from './service/NodeService';
+import { TreeNode } from "primereact/treenode";
+import InputLabel from "@mui/material/InputLabel";
+import FormControl from "@mui/material/FormControl";
+import "../../../style/ShippingPageAdmin.css";
+import Select from '@mui/material/Select';
+
+import {createShippingMethod as apiCreateShippingMethod,createShippingRule as apiCreateShippingRule} from "../../../api"
+import { generateRandomId, getById } from "../../../utils";
+import { currency } from "../../../utils";
+import { ShippingRuleUpdate ,ShippingRuleCreate} from "../../../types";
+
+import {
+  createShippingMethod,
+  createShippingRule,
+  getHiarechy,
+  // getRegions,
+  getShippingMethods,
+  // getStates,
+  updateShippingMethod,
+  updateShippingRule,
+  getStatesByCountry
+} from "../../../api";
+import { maxWidth } from "@mui/system";
+
+interface ShippingMethod{
+  id:string,
+  name:string,
+  basePrice:number,
+  type:"Pickup"|"Standard"|"Express"
+  estimatedDays:string
+  enabled:boolean
+}
+interface ShippingRule{
+  id:string,
+  methodId:string,
+  shippingMethodName:string
+  countyIds:number[]
+  statesIds:number[]
+  priceOveride:number,
+  enabled:boolean
+  level:"state" | "country"
+  stateLevelCountryKey:string //county key when the level is state level
+  selectedRegionCountriesKeys:any
+  stateLevelSelectedStateKeys:any
+}
+
+const ShippingPage=()=>{
+  
+  const [shippingMethods,setShippingMethods] = useState<ShippingMethod[]>([])
+  const [shippingRules,setShippingRules] = useState<ShippingRule[]>([])
+  const saveAll=()=>{
+    const newShippingMethods = shippingMethods.filter(method=>method.id.startsWith("temp-"))
+    const updatedShippingMethods = shippingMethods.filter(method=>!method.id.startsWith("temp-"))
+    const newShippingRules = shippingRules.filter(method=>method.id.startsWith("temp-"))
+    const updatedShippingRules = shippingRules.filter(method=>!method.id.startsWith("temp-"))
+    //create new shipping methods
+    console.log()
+    newShippingMethods.forEach(method=>{
+      const payload=  {
+          basePrice:method.basePrice,
+          enabled:method.enabled,
+          name:method.name,
+          estimatedDays:method.estimatedDays,
+          type:method.type
+      }
+      console.log("shipping method to create",payload)
+      // apiCreateShippingMethod(payload)
+  })
+    newShippingRules.forEach(rule=>{
+      const payload={
+        areaLevel:rule.level,
+        countryIds:rule.countyIds,
+        enabled:rule.enabled,
+        price:rule.priceOveride,
+        statesIds:rule.statesIds,
+        shippingMethodName:rule.shippingMethodName
+      }
+      console.log("shipping rule to create",payload)
+      // apiCreateShippingRule(payload)
+    })
+  }
+  return(
+    <div>    
+      <p>Shipping Management</p>      
+      <button onClick={saveAll}>Save All</button>
+      <div>
+        <ShippingMethodsManager setShippingMethods={setShippingMethods} setShippingRules={setShippingRules} shippingMethods={shippingMethods}/>
+        <ShippingRulesManager setShippingRules={setShippingRules} shippingRules={shippingRules} shippingMethods={shippingMethods}/>
+      </div>
+    </div>
+  )
+}
+export default ShippingPage
+
+const ShippingRulesManager=({shippingRules,setShippingRules,shippingMethods}:{shippingRules:ShippingRule[],setShippingRules:Function,shippingMethods:ShippingMethod[]})=>{
+  const [regionCountries,setRegionCountries] = useState<RegionCountries[]>([])
+  const regionKeyStart=""
+  const findCountryByCountryKey = (countryKey: string): Country => {
+  const parts = countryKey.split("-_-");
+  if (!parts[1]) {
+    throw new Error("Invalid country key format "+ countryKey);
+  }
+
+  const region = regionCountries.find(r => r.name === parts[0]);
+  if (!region) {
+    throw new Error(`Region not found for key: ${parts[0]}`);
+  }
+
+  const country = region.countries.find(c => c.name === parts[1]);
+  if (!country) {
+    throw new Error(`Country not found for key: ${parts[1]}`);
+  }
+  return country;
+  }
+  const loadInitial = async ()=>{
+  try{
+    const res = await getHiarechy()
+    
+    setRegionCountries(res)
+  }
+  catch (e) {
+      
+  }
+  
+  } 
+  const countryKeyStart=(regionName:string)=>{
+      return regionName+"-_-"
+  }
+  const buildRegionCountriesNodes=(regionCountries:RegionCountries[]):TreeNode[]=>{
+        const treeNodes :TreeNode[]= regionCountries.map(rg=>({
+        id:rg.id+"",
+        key:regionKeyStart+rg.name,
+        label:rg.name,
+        children:rg.countries.map(c=>({
+          id:c.id+"",
+          key:countryKeyStart(rg.name)+c.name ,
+          label:c.name,
+        }))
+      }))
+      return treeNodes
+  
+  }
+ const buildCountryStatesNodes=(countryStates:Country):TreeNode[]=>{
+    if (!countryStates) return []
+    const treeNodes:TreeNode[]=[{
+      id:countryStates.id.toString(),
+      key:countryStates.name,
+      label:countryStates.name,
+      children:[]
+    }]
+    getStatesByCountry(countryStates.id).then(data=>{
+      data.forEach(s=>{
+       treeNodes[0].children?.push({
+        id:s.id,
+        label:s.name,        
+        key:`${countryStates.name}-_-${s.name}-_-${s.id}`
+       })
+      })
+    })
+
+    return treeNodes
+  }
+ 
+  //handlers
+  const handleShippingMethodSelect =(shippingRuleId:string,methodId:string)=>{
+    const rule = getById(shippingRules,shippingRuleId)
+    if(!rule) return
+    rule.methodId=methodId
+    setShippingRules([...shippingRules])
+  }
+  const handlePricingChange=(shippingRuleId:string,newPrice:number)=>{
+    const rule = getById(shippingRules,shippingRuleId)
+    if(!rule) return
+    rule.priceOveride=newPrice
+    setShippingRules([...shippingRules])
+  }
+  const handleShippingLevelChange=(shippingRuleId:string,level:string)=>{
+    const rule = getById(shippingRules,shippingRuleId)
+    if (!rule || (level !== 'state' && level !== 'country')) return;
+    rule.level=level
+    setShippingRules([...shippingRules])
+  }
+  const handleCountryMultiSelect=(shippingRuleId:string,selectedNodeKeys:any)=>{
+    const rule = getById(shippingRules,shippingRuleId)
+    if(!rule) return
+    rule.selectedRegionCountriesKeys=selectedNodeKeys
+    Object.keys(selectedNodeKeys).forEach(key=>{
+      const parts = key.split("-_-")
+      const [_, value] = Object.entries(key)[0];
+      if(!parts[1]) return
+      //@ts-ignore
+      else if (!selectedNodeKeys[key].checked) {
+          console.log("it's not checked",!selectedNodeKeys[key].checked)
+          return; // not checked → stop here
+      }
+      else {
+        console.log("its checked !!!")
+        rule.countyIds.push(findCountryByCountryKey(key).id)
+      }
+    })
+    setShippingRules([...shippingRules])
+  }
+  const handleCountrySingularSelect=(shippingRuleId:string,countryKeyId:string)=>{
+    const parts=countryKeyId.split("-_-")
+    if(!parts[2]) throw new Error("invalid country key-_-id: "+countryKeyId)
+    const rule = getById(shippingRules,shippingRuleId)  
+    if(!rule) return
+    rule.countyIds.push(parseInt(parts[2]))
+    rule.stateLevelCountryKey=countryKeyId
+    setShippingRules([...shippingRules])
+  }
+  const handleStateMultiSelect=(shippingRuleId:string,selectedNodeKeys:any)=>{
+    const rule = getById(shippingRules,shippingRuleId)
+    if(!rule) return
+    rule.stateLevelSelectedStateKeys=selectedNodeKeys
+    // somehow set the stateIds
+    
+    Object.keys(selectedNodeKeys).forEach(stateKey=>{
+      const stateId=stateKey.split("-_-")[2]
+      if(!stateId) return
+      else rule.statesIds.push(parseInt(stateId))
+      // rule.statesIds.push(getStateIdByKey(stateKey))
+    })
+    setShippingRules([...shippingRules])
+  }
+  const handleDelete=(shippingRuleId:string)=>{
+    setShippingRules(shippingRules.filter(rule=>rule.id!==shippingRuleId))
+  }
+  const handleEnablingToggle=(shippingRuleId:string)=>{
+    const rule=getById(shippingRules,shippingRuleId)
+    if (!rule) return;
+    rule.enabled=!rule.enabled
+    setShippingRules([...shippingRules])
+  }
+  const createNewRule=()=>{
+    if(shippingMethods.length<1) return;
+    const newRule:ShippingRule={
+      id:"temp-"+generateRandomId(),
+      countyIds:[],
+      enabled:true,
+      level:"country",
+      statesIds:[],
+      stateLevelSelectedStateKeys:{},
+      selectedRegionCountriesKeys:{},
+      priceOveride:0,
+      shippingMethodName:shippingMethods[0].name,
+      methodId:shippingMethods[0].id,
+      stateLevelCountryKey:""      
+    }
+    setShippingRules([...shippingRules,newRule])
+  }
+  useEffect(()=>{
+    loadInitial()
+  },[])
+  return(
+     <table>
+          <thead>
+            <tr>
+              <td>Shipping method</td>
+              <td>Price overide</td>
+              <td>Area level</td>
+              <td>Countries</td>
+              <td>States</td>
+            </tr>
+          </thead>
+          <tbody>
+            {shippingRules.map((shippingRule,key)=>{
+              return(
+                <tr key={key}>
+                  <td>
+                    <select onChange={(e)=>handleShippingMethodSelect(shippingRule.id,e.target.value)} value={shippingRule.methodId}>
+                      {shippingMethods.map((method,key)=><option key={key} value={method.id}>{method.name}</option>)}
+                    </select>
+                  </td>
+                  <td>
+                    <input type="number" onChange={(e)=>handlePricingChange(shippingRule.id,e.target.valueAsNumber)} value={shippingRule.priceOveride}></input>
+                  </td>
+                  <td>
+                    <select onChange={(e)=>handleShippingLevelChange(shippingRule.id,e.target.value)} value={shippingRule.level}>
+                      <option value={"country"}>Country level</option>
+                      <option value={"state"}>State level</option>
+                    </select>
+                  </td>
+                  <td>
+                    {/* if country level display the region country selct and disable states */}
+                    {shippingRule.level==="country" && (
+                    <div >
+                        <TreeSelect style={{width:200}} filter value={shippingRule.selectedRegionCountriesKeys} 
+                    onChange={(e) => handleCountryMultiSelect(shippingRule.id,e.value)} selectionMode="checkbox" 
+                    options={buildRegionCountriesNodes(regionCountries)}></TreeSelect>
+                    </div>
+                    )}
+                    {/* if state level, one selct a country then */}
+                    { shippingRule.level==="state" && (
+                      <FormControl sx={{ m: 1, minWidth: 120 }}>
+                        <InputLabel htmlFor="grouped-native-select">
+                          <Select onChange={e=>handleCountrySingularSelect(shippingRule.id,e.target.value)}  native defaultValue="" id="grouped-native-select" label="Countries">
+                            {regionCountries.map((rc,index)=>(
+                              <optgroup key={index} label={rc.name}>
+                                {rc.countries.map((c,index)=>(<option key={index} value={`${rc.name}-_-${c.name}-_-${c.id}`}>{c.name}</option>))}
+                              </optgroup>
+                            ))}
+                          </Select>
+                        </InputLabel>
+                      </FormControl>)
+                    }
+                  </td>
+                  <td>
+                    {shippingRule.level==="state" && shippingRule.countyIds.length===1 && (
+                      <TreeSelect onChange={(e)=>handleStateMultiSelect(shippingRule.id,e.value)} 
+                      value={shippingRule.stateLevelSelectedStateKeys} selectionMode="checkbox" 
+                      options={buildCountryStatesNodes(findCountryByCountryKey(shippingRule.stateLevelCountryKey))}
+                      ></TreeSelect>
+                    )}
+                    {shippingRule.level==="country" && (<select disabled></select>)}
+                  </td>
+                  <td>
+                    <button onClick={()=>handleDelete(shippingRule.id)}>delete</button>
+                    <label>enable:</label>
+                    <input onChange={()=>handleEnablingToggle(shippingRule.id)} type="checkbox" checked={shippingRule.enabled}/>
+                  </td>
+                </tr>
+              )
+            })}
+            <tr><td><button onClick={createNewRule}>Create new shipping rule</button></td></tr>        
+          </tbody>
+      </table>
+  )
+}
+
+
+
+const ShippingMethodsManager=({shippingMethods,setShippingMethods,setShippingRules}:{setShippingRules: React.Dispatch<React.SetStateAction<ShippingRule[]>>,shippingMethods:ShippingMethod[],setShippingMethods:React.Dispatch<React.SetStateAction<ShippingMethod[]>>})=>{
+    const addMethod = () => {
+    setShippingMethods((prev) => [
+      ...prev,
+      {
+        id: "temp-" + generateRandomId(),
+        name: "",
+        type: "Standard",
+        basePrice: 0,
+        estimatedDays: "",
+        enabled: true,
+      },
+    ]);
+  };
+  
+
+  
+const updateMethod = (id: string, key: keyof ShippingMethod, value: any) => {
+    const names = shippingMethods
+      .map((m) => m.name.trim().toLowerCase())
+      .filter(Boolean);
+    // if (new Set(names).size !== names.length) setSaveButton(false);
+    // const cleanedNames = shippingMethods.map((m) => m.name.trim().toLowerCase());
+    // if (cleanedNames.some((name) => name.length === 0)) setSaveButton(false);
+
+    setShippingMethods((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, [key]: value } : m))
+    );
+  };
+  
+    const toggleMethodEnabled = (id: string) => {
+    setShippingMethods((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, enabled: !m.enabled } : m))
+    );
+  };
+    const deleteMethod = (id: string) => {
+    setShippingMethods((prev) => prev.filter((m) => m.id !== id));
+    setShippingRules((prev) => prev.filter((r) => r.methodId !== id));
+  };
+  return(
+    <div>
+        <button onClick={addMethod}>+ Add Shipping Method</button>
+       {shippingMethods.map((method,index) => (
+        <div key={index} className="shipping-card">
+          <div>
+            <input
+              placeholder="Name"
+              value={method.name}
+              onChange={(e) => updateMethod(method.id, "name", e.target.value)}
+            />
+            <div style={{ color: "red" }}>
+              {shippingMethods.filter((sm) => sm.name === method.name).length === 2 &&
+                <p>
+                  method name must be unique <br></br>
+                </p>}
+              {method.name.trim().toLowerCase().length === 0 &&
+                "method name cna't be empty"}
+            </div>
+          </div>
+
+          <select
+            value={method.type}
+            onChange={(e) =>
+              updateMethod(method.id, "type", e.target.value as ShippingMethod["type"])
+            }
+          >
+            <option value="Standard">Standard</option>
+            <option value="Express">Express</option>
+            <option value="Pickup">Pickup</option>
+          </select>
+
+          <input
+            type="number"
+            placeholder="Base Price"
+            value={method.basePrice}
+            onChange={(e) =>
+              updateMethod(method.id, "basePrice", parseFloat(e.target.value))
+            }
+          />
+
+          <input
+            placeholder="Estimated Days"
+            value={method.estimatedDays}
+            onChange={(e) => updateMethod(method.id, "estimatedDays", e.target.value)}
+          />
+
+          <label>
+            <input
+              type="checkbox"
+              checked={method.enabled}
+              onChange={() => toggleMethodEnabled(method.id)}
+            />{" "}
+            Enabled
+          </label>
+
+          <button onClick={() => deleteMethod(method.id)}>Delete</button>
+        </div>
+      ))}
+      </div>
+  ) 
+}
+
+
+
+
+  //  <TreeSelect value={selectedNodeKeys} onChange={(e) => setSelectedNodeKeys(e.value)} options={nodes} 
+  //               metaKeySelection={false} className="md:w-20rem w-full" selectionMode="checkbox" display="chip" placeholder="Select Items"></TreeSelect>
+
+  //        {selectedNodeKeys &&
+  // Object.keys(selectedNodeKeys).filter(selectedNodeKey=>selectedNodeKey.split("-")[1]).map((selectedNodeKey, index) => {
+  //   console.log("country find by country key",findCountryByCountryKey(selectedNodeKey))
+  //   return (
+  //     <TreeSelect
+  //     key={index}
+  //     options={buildCountryStatesNodes(
+  //         // @ts-ignore
+  //         findCountryByCountryKey(selectedNodeKey)
+  //       )}
+  //     />

@@ -1,0 +1,262 @@
+/*styling the form */
+/* Modern Grid Layout */
+.product-form-container {
+    margin: 0 auto;
+    /*padding: 2rem;*/
+}
+.form-container{
+    display:flex;
+    gap:32px;
+}
+.form-main-section{
+    max-width:800px;
+    width:65%
+}
+.input-row{
+    width:100%;
+    display:flex;
+    gap:8px
+}
+.input-field-label{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+}
+.input-field-label label{
+    font-size: 16px;
+    font-weight: semibold;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.input-field-label input{
+    padding: 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    font-size: 16px;
+    color: #374151;
+    width: 100%;
+}
+
+
+
+
+
+.form-sidebar {
+    max-width:300px;
+    /*width:100%;*/
+    background: #fff;
+    /*padding: 1.5rem;*/
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 1rem;
+}
+
+
+/* Form Elements */
+/*select[multiple] {*/
+/*    height: auto;*/
+/*    min-height: 120px;*/
+/*}*/
+
+
+/*label {*/
+/*    font-size: 0.875rem;*/
+/*    font-weight: 500;*/
+/*    color: #374151;*/
+/*}*/
+
+
+/* Section Styling */
+
+.section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f3f4f6;
+}
+
+
+/*__________________________________________________________________________________________________________________________*/
+/*attributes manager*/
+.attributes-table-row {
+    display: flex;
+    justify-content: flex-start;
+    padding:4px 0;
+    border-bottom:2px solid lightgray;
+}
+.attributes-table-row .attribute-name-cell{
+    padding:0 8px 0 0;
+    min-width:150px;
+}
+.attributes-table-row .attribute-name-cell input{
+    /* padding:0 4px; */
+    padding:0.4rem;
+    border-radius:4px;
+    width:140px
+}
+
+.attributes-table-row .attribute-type-cell{
+    padding:0 8px 0 0;
+    min-width:150px;
+}
+.attributes-table-row .attribute-type-cell select{
+    padding:8px;
+    border-radius:4px;
+}
+.attributes-table-row .values-list-cell{
+    padding:0 8px 0 0;
+    justify-content:start;
+    display:flex;
+    gap:4px;
+    flex-wrap:wrap;
+    width:100%
+}
+.attributes-table-row .values-list-cell input{
+    /* padding:0 4px; */
+    padding:0.4rem;
+    border-radius:4px;
+
+    width:100px;
+}
+.add-option-btn{
+    font-size:14px;
+    color: #007bff;
+    height:fit-content;
+}
+.attributes-table-row .values-list-cell .value-item{
+    position:relative;
+}
+.remove-value-btn{
+    position:absolute;
+    top:0;
+    right:0;
+    cursor:pointer;
+}
+.remove-value-btn:hover{
+    color:red;
+}
+.error-message{
+    color:red;
+    font-size:12px;
+    margin:0;
+}
+.attributes-table-row .values-list-cell .error-message{
+    width:80px;
+
+}
+.attributes-table-row .attribute-name-cell .error-message{
+    width:140px;
+
+}
+.attributes-table-row .attribute-name-cell input.invalid,
+.attributes-table-row .values-list-cell input.invalid,
+.attributes-table-row .values-list-cell input.invalid:focus{
+    border:2px solid red;
+    outline-color:red;
+    color:red;
+
+}
+.attributes-table-row .attribute-name-cell input.invalid::placeholder,
+.attributes-table-row .values-list-cell input.invalid::placeholder,
+.attributes-table-row .values-list-cell input.invalid:focus::placeholder {
+    color: red;
+}
+.attributes-table-row .actions-cell{
+    width:100px
+}
+.add-attribute-btn{
+    padding:4px;
+    outline:none;
+    border:none;
+    color:white;
+    background-color:#007bff;
+    height:fit-content;
+    border-radius:4px;
+    font-size:14px;
+
+}
+.attributes-table-row .actions-cell button{
+    color:white;
+    background-color:red;
+    border:none;
+    height:fit-content;
+    padding:4px;
+    border-radius:4px;
+    font-size:14px;
+
+}
+
+.table-description {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+}
+
+/*variations manager */
+.variations-table-row{
+    display:flex;
+    justify-content:start;
+    padding: 4px 0 4px 0;
+    border-bottom:2px solid lightgray;
+}
+.variations-table-row .variation-count-cell{
+    padding:0 8px 0 0;
+    width:5%
+}
+.variations-table-row .attributes-select-cell{
+    padding:0 8px 0 0;
+    width:25%
+}
+.variations-table-row .attributes-select-cell select{
+    margin-bottom:4px;
+}
+.variations-table-row .stock-quantity-cell{
+    padding:0 8px 0 0;
+    width:20%
+}
+.variations-table-row .stock-quantity-cell input{
+    padding: 0 4px ;
+}
+.variations-table-row .image-cell{
+    padding:0 8px 0 0;
+    width:30%
+}
+.variations-table-row .actions-cell{
+    padding:0 8px 0 0;
+    width:20%
+}
+.variations-table-row .actions-cell button{
+    background-color:red;
+    border:none;
+    color: white;
+    border-radius:4px;
+    padding:4px;
+    font-size:14px;
+}
+button.add-variation{
+    background-color:#007bff;
+    border:none;
+    color:white;
+    padding:4px;
+    border-radius:4px;
+    font-size:14px;
+}
+
+button.save-product-btn{
+    width:100%;
+    background-color:#007bff;
+    color:white;
+    border:none;
+    padding:8px;
+    border-radius:4px;
+}
+
+
+
+
+
+

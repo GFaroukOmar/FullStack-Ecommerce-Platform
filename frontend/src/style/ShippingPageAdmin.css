@@ -1,0 +1,164 @@
+.shipping-page {
+  /* max-width: 900px; */
+  /* margin: 40px auto; */
+  /* padding: 32px; */
+  /* background: #f8f9fa; */
+  border-radius: 16px;
+  /* box-shadow: 0 4px 24px rgba(0,0,0,0.08); */
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.shipping-page h2 {
+  margin-top: 32px;
+  margin-bottom: 16px;
+  font-size: 1.6rem;
+  color: #2d3748;
+  font-weight: 600;
+}
+
+.shipping-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  padding: 24px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.shipping-card input,
+.shipping-card select {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+  margin-right: 8px;
+  background: #f6f8fa;
+  transition: border-color 0.2s;
+}
+
+.shipping-card input:focus,
+.shipping-card select:focus {
+  border-color: #3182ce;
+  outline: none;
+}
+
+.shipping-card label {
+  font-weight: 500;
+  margin-right: 8px;
+  color: #4a5568;
+}
+
+.shipping-page button,
+.shipping-card button {
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.2s;
+}
+
+.shipping-page button:hover,
+.shipping-card button:hover {
+  background: #333;
+}
+
+.shipping-card .MuiFormControl-root {
+  margin-top: 8px;
+}
+
+/* Table-like structure for shipping rules */
+.shipping-rules-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.shipping-rules-table th,
+.shipping-rules-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.shipping-rules-table th {
+  background: #f6f8fa;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.shipping-rules-table tr:last-child td {
+  border-bottom: none;
+}
+
+.shipping-table-add-btn {
+  margin-bottom: 8px;
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.shipping-table-add-btn:hover {
+  background: #333;
+}
+
+.shipping-rules-table select,
+.shipping-rules-table input {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+  background: #f6f8fa;
+}
+
+.shipping-rules-table button {
+  background: #e53e3e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.shipping-rules-table button:hover {
+  background: #c53030;
+}
+
+@media (max-width: 700px) {
+  .shipping-page {
+    padding: 12px;
+  }
+  .shipping-card {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+  .shipping-rules-row,
+  .shipping-rules-cell {
+    display: block;
+    width: 100%;
+    padding: 8px 0;
+  }
+}
+
+
+

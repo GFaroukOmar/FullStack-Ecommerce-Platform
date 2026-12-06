@@ -1,0 +1,221 @@
+/* Reset & Base */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f5f6fa;
+  color: #1f2937;
+}
+
+/* Layout */
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  background: #1f2937;
+  color: white;
+  width: 250px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sidebar .logo {
+  background: #6366F1;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.sidebar nav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+.sidebar nav a:hover {
+  color: white;
+}
+.sidebar .quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sidebar .quick-actions button {
+  padding: 0.6rem;
+  border: none;
+  background: #6366F1;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.sidebar .quick-actions button:hover {
+  background: #4f46e5;
+}
+
+/* Main content */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.topbar h1 {
+  font-size: 1.5rem;
+}
+.topbar p {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+.topbar .actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.topbar .avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #6366F1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.kpi-card {
+  background: white;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.kpi-card h2 {
+  font-size: 1.4rem;
+  margin: 0.5rem 0;
+}
+.kpi-card span {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+.kpi-card .positive {
+  color: #22c55e;
+}
+
+/* Charts */
+.charts {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.chart-card {
+  background: white;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* Activity & Stock */
+.activity-stock {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.activity, .stock {
+  background: white;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.activity ul, .stock ul {
+  list-style: none;
+  margin-top: 0.5rem;
+}
+.activity li, .stock li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.activity li:last-child, .stock li:last-child {
+  border-bottom: none;
+}
+
+/* Orders Table */
+.orders-table {
+  background: white;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  margin-bottom: 1.5rem;
+}
+.orders-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.orders-table th, .orders-table td {
+  text-align: left;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+}
+.orders-table th {
+  background: #f9fafb;
+}
+.orders-table tr:nth-child(even) {
+  background: #f9fafb;
+}
+.status.paid {
+  color: #22c55e;
+  font-weight: bold;
+}
+.status.pending {
+  color: #f59e0b;
+  font-weight: bold;
+}
+.status.refunded {
+  color: #ef4444;
+  font-weight: bold;
+}
+
+/* Footer */
+.footer {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  text-align: center;
+  margin-top: auto;
+  padding-top: 1rem;
+}

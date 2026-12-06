@@ -1,0 +1,123 @@
+.checkout-form{
+    /* width: 100%; */
+    width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.two-column{
+    display: flex;
+    gap: 24px;
+}
+.checkout-input-group{
+    
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 6px;
+}
+.checkout-input-group p{
+    color:#6C7275;
+    font-weight: bold;
+    font-size: 12px;
+}
+.checkout-input-group select{
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 4px;
+    font-size: 16px;
+}
+.checkout-input-group input{
+    width: 100%;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid #CBCBCB;
+    border-radius: 4px;
+    font-size: 16px;
+    color: #333;
+}
+.contact-information,.shipping-address,.payement{
+    border: 1px solid #6C7275;
+    padding: 40px 24px;
+    border-radius: 4px;
+    width: 100%;
+}
+.contact-information,
+.contact-information > div,
+.shipping-address,
+.shipping-address > div{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.payement .payement-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.payement .payement-methods .payement-method{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 16px;
+    border:1px solid black;
+    border-radius: 4px;
+    cursor: pointer;    
+}
+.payement .payement-methods .payement-method:hover{
+    transform: scale(1.01);
+}
+.payement .payement-methods .payement-method.selected{
+    background-color:#F3F5F7;
+    outline:1px solid black;
+}
+
+.payement .payement-methods .payement-method svg{
+    width: 30px;
+    height: 38px;
+    /* fill: #333; */
+}
+.payement .payement-methods .payement-method div label{
+    font-size: 16px; 
+    margin-left: 12px;
+}
+
+.shipping-methods {
+    border: 1px solid #6C7275;
+    padding: 40px 24px;
+    border-radius: 4px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.shipping-methods p {
+    color: #6C7275;
+    font-weight: bold;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.shipping-methods select {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 4px;
+    font-size: 16px;
+    border: 1px solid #CBCBCB;
+    color: #333;
+    background: #fff;
+    width: 100%;
+
+}
+
+.payement .payement-information > div{
+    border-top: 1px solid gainsboro;
+    padding-top: 22px;
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

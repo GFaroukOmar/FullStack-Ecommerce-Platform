@@ -1,0 +1,185 @@
+import NavBar from "../../NavBar";
+import RangeSlider from 'react-range-slider-input';
+import 'react-range-slider-input/dist/style.css';
+import {useState,useEffect} from "react";
+import {FilterIcon, Grid2X2, Grid3X3} from "../../Icons";
+import ProductCard, {ProductCardType1, ProductCartProps} from "../../product-card";
+import {backendApiUrl, currency, transformDBProduct} from "../../../utils";
+import {Category, DBProduct, Product, PublicDatabaseProduct} from "../../../types";
+import {CategoryTreeSelect, CategorySelector} from "../../CategoriesSelect";
+import { ProgressSpinner } from "primereact/progressspinner";
+import { getAllCategories,publicGetProducts,publicGetFiltredProducts, getCategories } from "../../../api";
+const headingImage="/shop-hero.png"
+
+
+
+const ShopPage=()=>{
+    const [categories,setCategories] = useState<Category[] | null>(null)
+    const [products, setProducts] = useState<ProductCartProps[] | null >(null)
+    const highestPrice = 1000;
+    // State for min and max price
+    const [priceRange, setPriceRange] = useState<{ minPrice: number; maxPrice: number }>({minPrice: 0, maxPrice: highestPrice,});
+    
+    const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
+
+    const [selectedAlignment, setSelectedAlignment] = useState(1)
+    const handleDragEnd = () => {    
+    };
+    const handlePriceChange = (values: number[]) => {
+        const [minPrice, maxPrice] = values;
+        setPriceRange({ minPrice, maxPrice });
+        filterProducts()
+
+    };
+    useEffect(() => {        
+              
+        filterProducts();
+    }, [selectedCategories]);
+    const filterProducts=()=>{
+        setProducts(null)
+        publicGetFiltredProducts({
+            category_ids:selectedCategories.map(c=>c.category_id),
+            min_price:priceRange.minPrice,
+            max_price:priceRange.maxPrice    
+        }).then(data=>{
+                
+                const products = data.map((dbp:PublicDatabaseProduct)=>{
+                const product = transformDBProduct(dbp)            
+                return {
+                    productName:product.productName,
+                    productId:product.productId,
+                    price:product.price,
+                    stockQuantity:product.stockQuantity,
+                    discountPrice:product.discountPrice,
+                    productCardImage:backendApiUrl +"/"+ product.media.find(m=>m.mediaId===product.mainMediaId)?.url ||"",
+                    badges:product.badges || [],
+                    categories:[],
+                    isInWishlist:product.isInWishlist 
+                }
+            })
+            setProducts([...products])
+            })
+    }
+
+    useEffect(()=>{
+        publicGetProducts().then(data=>{
+            const products = data.map((dbp:any)=>{
+                const product = transformDBProduct(dbp)            
+                return {
+                    productName:product.productName,
+                    productId:product.productId,
+                    price:product.price,
+                    stockQuantity:product.stockQuantity,
+                    discountPrice:product.discountPrice,
+                    productCardImage:backendApiUrl +"/"+ product.media.find(m=>m.mediaId===product.mainMediaId)?.url ||"",
+                    badges:product.badges || [],
+                    categories:[],
+                    isInWishlist:product.isInWishlist
+                }
+            })
+            setProducts([...products])
+        })
+        getCategories().then(data=>setCategories(data))
+    },[])    
+    
+    return(
+    <>
+        <NavBar currentPage={"shop"}/>
+        <div className={"shop-page"}>
+            {/*hero*/}
+            <div className={"shop-hero container"} style={{backgroundImage:`url(${headingImage})`}}>
+                <div className={"bread-cramp"}>
+                    <a href={"/"} className={"pointer scale"}>Home</a>
+                    <p>&gt;</p>
+                    <p className={"pointer scale"}>Shop</p>
+                </div>
+                <h3>Shop Page</h3>
+                <p>
+                    Let’s design the place you always imagined.
+                </p>
+            </div>
+
+            {/*upper filter  and products*/}
+            <div className={""}>
+
+
+                <div className={"upper container"}>
+
+                    <div className={"upper-filter"}>
+                        <h6>Filter</h6>
+                        <FilterIcon/>
+                        <div >
+                            {!categories && <ProgressSpinner></ProgressSpinner>}
+                            {categories && (
+                            <CategoryTreeSelect
+                                className={"categories-select"}
+                                categories={categories}
+                                selectedCategories={selectedCategories}
+                                setSelectedCategories={setSelectedCategories}
+                            />)}
+                        </div>
+                        <div style={{width:150,height:55}} className={"d-flex justify-content-center gap-1 flex-column position-relative"}>
+                            <RangeSlider min={0} max={highestPrice} value={[priceRange.minPrice, priceRange.maxPrice]} onRangeDragEnd={handleDragEnd} onThumbDragEnd={handleDragEnd} onInput={handlePriceChange}></RangeSlider>
+                            <div className={"d-flex justify-content-between w-100 position-absolute"} style={{transform:"translateY(-12px)"}}>
+                                    <div>{priceRange.minPrice}{currency}</div>
+                                    <div>{priceRange.maxPrice}{currency}</div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div>
+                        <Grid3X3 onClick={()=>setSelectedAlignment(1)} className={selectedAlignment===1?"active":""}/>
+                        <Grid2X2 onClick={()=>setSelectedAlignment(2)} className={selectedAlignment===2?"active":""}/>
+                        {/*<Grid1X2 onClick={()=>setSelectedAlignment(3)} className={selectedAlignment===3?"active":""}/>*/}
+                    </div>
+                </div>
+                <div className={"filter-products-container container-lg"}>
+                {/*side filter  area*/}
+                    <div className={"side-filter"}>
+                        <h6>Filter <FilterIcon/></h6>
+                        <div style={{width:100}} className={"mb-2"}>
+                            <div className={"d-flex justify-content-between w-100 mb-2" }>
+                                <div>{priceRange.minPrice}{currency}</div>
+                                <div>{priceRange.maxPrice}{currency}</div>
+                            </div>
+
+                            <RangeSlider
+
+                                min={0}
+                                max={highestPrice}
+                                value={[priceRange.minPrice, priceRange.maxPrice]}
+                                onRangeDragEnd={handleDragEnd}
+                                onThumbDragEnd={handleDragEnd}
+                                onInput={handlePriceChange}
+
+                            />
+                        </div>
+                        <div className={"category-filter"}>
+                            {!categories && <ProgressSpinner></ProgressSpinner>}
+                            {categories && <CategorySelector selectedCategories={selectedCategories} setSelectedCategories={setSelectedCategories} categories={categories}/>}
+
+                        </div>
+                    </div>
+
+                {/*products*/}
+                {/*<div className={"products-wrapper"}>*/}
+                {!products ? (<div className="w-100 d-flex justify-content-center align-items-center">
+                        <ProgressSpinner/>
+                        </div>)
+                    :<div className={"products-container"}>
+                        {products.map(p=>{
+                            if(selectedAlignment === 1)
+                                return <ProductCardType1 {...p} key={p.productId} cardsPerView={1}/>
+                            else if(selectedAlignment === 2)
+                                return <ProductCardType1 {...p} key={p.productId} cardsPerView={2}/>
+                            return <ProductCard key={p.productId} cardType={2} {...p}/>
+                        })}
+                    </div>}
+                {/*</div>*/}
+            </div>
+            </div>
+        </div>
+    </>
+)}
+export default ShopPage

@@ -1,0 +1,403 @@
+import Badge from "./Badge";
+import {FilledHeartIcon, HeartIcon} from "./Icons";
+import {Badge as BadgeInterface} from "../types";
+import {useCart} from "../hooks/CartContext";
+import {useNotification} from "../hooks/useNotification";
+import { useContext, useState } from "react";
+import { UserContext } from "../hooks/UserContext";
+import { useNavigate } from "react-router-dom";
+
+export interface ProductCartProps{
+    productId:number,
+    variationId?:number
+    attributes?:{attributeName:string,value:string}[]
+    productName:string,
+    productCardImage:string,
+    price:number,
+    categories:string[],
+    discountPrice?:number,
+    shortDescription?:string,
+    badges:BadgeInterface[],
+    overlayColor?:string,
+    stockQuantity:number,
+    isInWishlist:boolean,
+
+}
+
+import React, {useEffect } from 'react';
+import { Heart, ShoppingCart, Star } from 'lucide-react';
+
+interface Media {
+  media_id: number;
+  url: string;
+  alt_text: string | null;
+  created_at: string;
+}
+
+interface AttributeValue {
+  value_id: number;
+  value: string;
+  color_code: string | null;
+  media_id: number | null;
+  media: Media | null;
+}
+
+interface Attribute {
+  attribute_id: number;
+  attribute_name: string;
+  attribute_type: 'color' | 'pattern' | 'label';
+  values: AttributeValue[];
+}
+
+interface VariationAttribute {
+  variation_id: number;
+  attribute_id: number;
+  value_id: number;
+}
+
+interface Variation {
+  variation_id: number;
+  stock_quantity: number;
+  media_items: Media[];
+  attributes: VariationAttribute[];
+}
+
+interface Product {
+  product_id: number;
+  product_name: string;
+  price: number;
+  discount_price: number | null;
+  main_media_id: number;
+  media_items: Media[];
+  attributes: Attribute[];
+  variations: Variation[];
+  is_in_wishlist: boolean;
+  stock_quantity: number;
+  max_selling_quantity: number | null;
+}
+
+interface ProductCardProps {
+  product: Product;
+  onWishlistToggle: (productId: number) => void;
+  onAddToCart: (productId: number) => void;
+  onAttributeSelect?: (productId: number, attributeId: number, valueId: number) => void;
+  rating?: number;
+}
+
+const ProductCardType1: React.FC<ProductCardProps> = ({
+  product,
+  onWishlistToggle,
+  onAddToCart,
+  onAttributeSelect,
+  rating = 0
+}) => {
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [selectedAttributes, setSelectedAttributes] = useState<Map<number, number>>(new Map());
+
+  // Get main media or fallback to first media item
+  const mainMedia = product.media_items.find(item => item.media_id === product.main_media_id) || product.media_items[0];
+  const mediaItems = product.media_items.filter(item => item.media_id !== product.main_media_id);
+  const allMedia = mainMedia ? [mainMedia, ...mediaItems] : product.media_items;
+
+  // Auto-rotate images on hover
+  useEffect(() => {
+    if (isHovered && allMedia.length > 1) {
+      const interval = setInterval(() => {
+        setCurrentMediaIndex(prev => (prev + 1) % allMedia.length);
+      }, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [isHovered, allMedia.length]);
+
+  const handleWishlistClick = () => {
+    onWishlistToggle(product.product_id);
+  };
+
+  const handleAddToCart = () => {
+    onAddToCart(product.product_id);
+  };
+
+  const handleAttributeClick = (attributeId: number, valueId: number) => {
+    const newSelectedAttributes = new Map(selectedAttributes);
+    newSelectedAttributes.set(attributeId, valueId);
+    setSelectedAttributes(newSelectedAttributes);
+    
+    if (onAttributeSelect) {
+      onAttributeSelect(product.product_id, attributeId, valueId);
+    }
+
+    // Find matching variation and update image if available
+    const matchingVariation = product.variations.find(variation => 
+      variation.attributes.every(attr => 
+        newSelectedAttributes.get(attr.attribute_id) === attr.value_id
+      )
+    );
+
+    if (matchingVariation && matchingVariation.media_items.length > 0) {
+      const variationMediaIndex = allMedia.findIndex(media => 
+        media.media_id === matchingVariation.media_items[0].media_id
+      );
+      if (variationMediaIndex !== -1) {
+        setCurrentMediaIndex(variationMediaIndex);
+      }
+    }
+  };
+
+  const getColorAttributes = () => {
+    return product.attributes.filter(attr => attr.attribute_type === 'color');
+  };
+
+  const getPatternAttributes = () => {
+    return product.attributes.filter(attr => attr.attribute_type === 'pattern');
+  };
+
+  const renderStars = () => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
+
+    for (let i = 0; i < 5; i++) {
+      if (i < fullStars) {
+        stars.push(<Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />);
+      } else if (i === fullStars && hasHalfStar) {
+        stars.push(<Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />);
+      } else {
+        stars.push(<Star key={i} className="w-4 h-4 text-gray-300" />);
+      }
+    }
+
+    return stars;
+  };
+
+  const isAttributeSelected = (attributeId: number, valueId: number) => {
+    return selectedAttributes.get(attributeId) === valueId;
+  };
+
+  return (
+    <div 
+      className="group relative bg-white rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 ease-in-out overflow-hidden"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setCurrentMediaIndex(0);
+      }}
+    >
+      {/* Image Section */}
+      <div className="relative overflow-hidden aspect-square">
+        {/* Product Image */}
+        {allMedia.length > 0 && (
+          <img
+            src={`http://localhost:8000/${allMedia[currentMediaIndex]?.url}`}
+            alt={allMedia[currentMediaIndex]?.alt_text || product.product_name}
+            className="w-full h-full object-cover transition-opacity duration-500 ease-in-out"
+          />
+        )}
+
+        {/* Badges - Show on hover */}
+        <div className={`absolute top-2 left-2 transition-opacity duration-300 ease-in-out ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+          {/* You can add badges here based on your badge data */}
+        </div>
+
+        {/* Action Buttons - Show on hover */}
+        <div className={`absolute top-2 right-2 flex flex-col gap-2 transition-all duration-300 ease-in-out ${isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4'}`}>
+          <button
+            onClick={handleWishlistClick}
+            className={`p-2 rounded-full shadow-md transition-colors duration-200 ${
+              product.is_in_wishlist 
+                ? 'bg-red-500 text-white' 
+                : 'bg-white text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            <Heart 
+              className={`w-4 h-4 ${product.is_in_wishlist ? 'fill-current' : ''}`} 
+            />
+          </button>
+          
+          <button
+            onClick={handleAddToCart}
+            className="p-2 bg-white text-gray-700 rounded-full shadow-md hover:bg-gray-100 transition-colors duration-200"
+          >
+            <ShoppingCart className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Product Info */}
+      <div className="p-4">
+        {/* Product Name */}
+        <h3 className="font-medium text-gray-900 mb-2 line-clamp-2 hover:text-blue-600 transition-colors duration-200">
+          {product.product_name}
+        </h3>
+
+        {/* Price */}
+        <div className="flex items-center gap-2 mb-2">
+          {product.discount_price ? (
+            <>
+              <span className="text-lg font-bold text-gray-900">
+                ${product.discount_price.toFixed(2)}
+              </span>
+              <span className="text-sm text-gray-500 line-through">
+                ${product.price.toFixed(2)}
+              </span>
+            </>
+          ) : (
+            <span className="text-lg font-bold text-gray-900">
+              ${product.price.toFixed(2)}
+            </span>
+          )}
+        </div>
+
+        {/* Rating */}
+        <div className="flex items-center gap-1 mb-3">
+          <div className="flex items-center">
+            {renderStars()}
+          </div>
+          {/* <span className="text-sm text-gray-600 ml-1">({rating})</span> */}
+        </div>
+
+        {/* Color and Pattern Attributes */}
+        <div className="space-y-2">
+          {/* Color Attributes */}
+          {getColorAttributes().map(attribute => (
+            <div key={attribute.attribute_id} className="flex items-center gap-2">
+              <span className="text-xs text-gray-600 min-w-12">{attribute.attribute_name}:</span>
+              <div className="flex gap-1 flex-wrap">
+                {attribute.values.map(value => (
+                  <button
+                    key={value.value_id}
+                    onClick={() => handleAttributeClick(attribute.attribute_id, value.value_id)}
+                    className={`w-6 h-6 rounded-full border-2 transition-all duration-200 ${
+                      isAttributeSelected(attribute.attribute_id, value.value_id)
+                        ? 'border-blue-500 ring-2 ring-blue-200'
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                    style={{ 
+                      backgroundColor: value.color_code || '#ccc',
+                      backgroundImage: value.media ? `url(http://localhost:8000/${value.media.url})` : 'none',
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    }}
+                    title={value.value}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* Pattern Attributes */}
+          {getPatternAttributes().map(attribute => (
+            <div key={attribute.attribute_id} className="flex items-center gap-2">
+              <span className="text-xs text-gray-600 min-w-12">{attribute.attribute_name}:</span>
+              <div className="flex gap-1 flex-wrap">
+                {attribute.values.map(value => (
+                  <button
+                    key={value.value_id}
+                    onClick={() => handleAttributeClick(attribute.attribute_id, value.value_id)}
+                    className={`w-8 h-8 rounded border-2 transition-all duration-200 overflow-hidden ${
+                      isAttributeSelected(attribute.attribute_id, value.value_id)
+                        ? 'border-blue-500 ring-2 ring-blue-200'
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                  >
+                    {value.media ? (
+                      <img
+                        src={`http://localhost:8000/${value.media.url}`}
+                        alt={value.value}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div 
+                        className="w-full h-full"
+                        style={{ backgroundColor: value.color_code || '#ccc' }}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+
+const ProductCardType2=({productId, productName, productCardImage, price, discountPrice, shortDescription,
+                            badges,overlayColor="",stockQuantity,attributes,isInWishlist}:ProductCartProps)=>{
+    const {addNotification} = useNotification()
+    const {addToWishlist,removeFromWishlist} = useContext(UserContext);
+    const [InWishlist,setInWishlist] = useState(isInWishlist)
+    const [loadingWishlist, setLoadingWishlist] = useState(false)
+    const navigate = useNavigate();
+    const handleToggleWishlist = async () => {
+    setLoadingWishlist(true);
+
+    try {
+        if (InWishlist) {
+        await removeFromWishlist(productId);
+        setInWishlist(false);
+        } else {
+        await addToWishlist(productId);
+        setInWishlist(true);
+        }
+    } finally {
+        setLoadingWishlist(false);
+    }
+    };
+    let cart=useCart()
+    const addToCart=()=>{
+        cart.addToCart({productId,productName,price,discountPrice,stockQuantity,thumbnailImage:productCardImage,attributes,cartQuantity:1})
+        addNotification("success","added",`${productName} has been added to your cart successfully`)
+    }
+    return(
+        <div className={"product-card-2"}>
+            <div style={{backgroundImage:`url(${productCardImage})`,backgroundColor:overlayColor}} className={"left-side pointer"} aria-label={productName}>
+                <div className={'badges-container'}>
+                    {badges.map(b=><Badge key={b.badgeName} {...b}/>)}
+                </div>
+            </div>
+            <div className={"right-side"}>
+                <div className={"product-info"}>
+                    <p className={"product-name scale pointer"}>{productName}</p>
+                    <div className={"pricing-container"}>
+                        <p className={"scale pointer"}>{discountPrice}$</p>
+                        <p className={"price-before-discount scale pointer"}>{price}$</p>
+                    </div>
+                    <p className={"short-description "}>{shortDescription}</p>
+                </div>
+                <div className={"actions"}>
+                    <button className={"add-to-cart-button"} onClick={addToCart}>Add to cart</button>
+                    <div onClick={(e)=>{
+                            e.stopPropagation();
+
+                            !loadingWishlist && handleToggleWishlist()
+                        }} className={"wishlist scale pointer"}>
+                            {InWishlist? <FilledHeartIcon/>:<HeartIcon/>}
+                        <p>
+                            Wishlist
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+const ProductCard = ({ cardType=1, ...props }: { cardType: number } & ProductCartProps) => {
+
+    // if (cardType === 1)
+        // return <ProductCardType1  />
+    // if(cardType===2){
+        // return <ProductCardType2 {...props} />
+    // }
+     return (
+        <div>
+            Card Number Isn't = 1
+        </div>
+    )
+}
+export default ProductCard
+export {ProductCardType1}

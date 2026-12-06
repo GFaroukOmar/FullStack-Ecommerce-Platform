@@ -1,0 +1,260 @@
+/* ============================================================
+   PRODUCT CARD 1 — full stylesheet (perf-tuned)
+   ============================================================ */
+
+/* ---------- Widths ---------- */
+.product-card-1.cards-per-view-2 {
+  width: calc(25% - 6px);
+  min-width: 0;
+}
+.product-card-1.cards-per-view-1 {
+  width: calc(33.33% - 4px);
+  min-width: 0;
+}
+
+.product-card-1 * {
+  cursor: pointer;
+}
+
+/* ---------- Card root: isolate layout/paint per card ---------- */
+.product-card-1 {
+  contain: layout paint style;
+}
+
+/* ---------- Upper body ---------- */
+.product-card-1 .upper-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  margin-bottom: 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: multiply, normal;
+  height: auto;
+  aspect-ratio: 1 / 1.332;
+}
+
+.product-card-1 .upper-body .add-to-cart-button,
+.add-to-cart-button {
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  background-color: black;
+  color: white;
+  padding: 16px 8px;
+  border-radius: 8px;
+}
+.product-card-1 .upper-body .add-to-cart-button:hover,
+.add-to-cart-button:hover {
+  background-color: #111111;
+  color: white;
+}
+.product-card-1 .upper-body .add-to-cart-button:active,
+.add-to-cart-button:active {
+  background-color: #212121;
+}
+
+.product-card-1 .upper-body .badges-wishlist {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.product-card-1 .upper-body .badges-wishlist .badges-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 72px;
+}
+
+/* ---------- Lower body ---------- */
+.product-card-1 .lower-body {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0;
+}
+.product-card-1 .lower-body * {
+  padding: 0;
+  margin: 0;
+}
+.product-card-1 .lower-body .add-to-cart-button {
+  display: none;
+  height: 40px;
+}
+.product-card-1 .lower-body .pricing-container,
+.product-card-1 .lower-body .categories-container {
+  display: flex;
+  gap: 8px;
+}
+.product-card-1 .lower-body .product-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+.product-card-1 .lower-body .pricing-container p {
+  font-weight: 600;
+  font-size: 14px;
+}
+.product-card-1 .lower-body .short-description,
+.product-card-1 .lower-body svg {
+  display: none;
+  margin-bottom: 4px;
+}
+
+/* ---------- Hover fade for upper-body affordances ---------- */
+.product-card-1 .upper-body .add-to-cart-button,
+.product-card-1 .upper-body .badges-wishlist {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+.product-card-1:hover .badges-wishlist,
+.product-card-1:hover .add-to-cart-button {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1025px) {
+  .product-card-1.cards-per-view-2 {
+    width: calc(25% - 6px);
+    min-width: 0;
+  }
+  .product-card-1.cards-per-view-1 {
+    width: calc(33.33% - 4px);
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .product-card-1 .lower-body .product-name {
+    font-size: 14px;
+  }
+  .product-card-1 .lower-body .pricing-container p {
+    font-size: 12px;
+  }
+  .product-card-1.cards-per-view-2 {
+    width: calc(50% - 8px);
+    min-width: 0;
+  }
+  .product-card-1.cards-per-view-1 {
+    width: calc(100%);
+    min-width: 0;
+  }
+  .product-card-1.cards-per-view-2 .upper-body {
+    margin: 0;
+  }
+  .product-card-1.cards-per-view-1 .lower-body .short-description {
+    display: block;
+    font-size: 12px;
+    cursor: text;
+    color: #6c7275;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
+  .product-card-1 .upper-body .add-to-cart-button,
+  .product-card-1.cards-per-view-1 .upper-body .badges-wishlist svg,
+  .product-card-1.cards-per-view-2 .lower-body .short-description,
+  .product-card-1.cards-per-view-2 .lower-body svg {
+    display: none;
+  }
+  .product-card-1 .upper-body .add-to-cart-button,
+  .product-card-1.cards-per-view-1 .upper-body .badges-wishlist {
+    visibility: visible;
+    opacity: 1;
+  }
+  .product-card-1 .lower-body .add-to-cart-button,
+  .product-card-1.cards-per-view-1 .lower-body svg {
+    display: flex;
+  }
+}
+
+/* ============================================================
+   PRODUCT CARD MEDIA + HOVER (CSS-only, compositor friendly)
+   ============================================================ */
+
+/* Promote images to their own layer WITHOUT permanent will-change */
+.product-img-primary,
+.product-img-hover {
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.product-img-primary {
+  transition: opacity 200ms ease-out;
+}
+
+.product-img-hover {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+/* Skip rendering the whole media box when offscreen.
+   This is the main scroll-FPS win. */
+.product-card-media {
+  content-visibility: auto;
+  contain-intrinsic-size: 400px 533px; /* matches aspect-[3/4] @ 400px */
+  contain: layout paint style;
+}
+
+.product-card-actions {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.product-card-cart {
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card-media:hover .product-img-primary {
+    opacity: 0;
+  }
+  .product-card-media:hover .product-img-hover {
+    opacity: 1;
+  }
+  .product-card-media:hover .product-card-cart {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .product-card-media:hover .product-card-actions {
+    opacity: 1;
+  }
+}
+
+/* Touch devices: never decode/display hover images */
+@media (hover: none) {
+  .product-card-actions,
+  .product-card-cart {
+    opacity: 1;
+    transform: none;
+  }
+  .product-img-hover {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-img-hover,
+  .product-img-primary,
+  .product-card-cart,
+  .product-card-actions {
+    transition: none !important;
+  }
+}
+
+/* No blue text selection / tap flash on the card */
+.group {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

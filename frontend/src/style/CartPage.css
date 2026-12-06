@@ -1,0 +1,89 @@
+.products-table-summary-container .products-table {
+    width:642px;
+}
+.products-table-summary-container .products-table thead{
+    border-bottom:1px solid black;
+}
+.products-table-summary-container .products-table tbody tr{
+    border-bottom:1px solid #bdbdbd;
+}
+.products-table-summary-container .products-table td{
+    padding-bottom:24px;
+    padding-top:24px;
+}
+.products-table-summary-container .products-table tbody tr td p{
+    margin:0
+}
+.products-table-summary-container .products-table tbody .product-name{
+    display: flex;
+    gap:16px
+}
+.products-table-summary-container .products-table tbody .product-name > img{
+    width:80px;
+    height:96px;
+    border-radius:4px;
+}
+.products-table-summary-container .products-table tbody .product-name > div{
+    display:flex;
+    flex-direction: column;
+    gap:8px
+}
+.cart-summary{
+    height:fit-content;
+    margin-top:70px;
+    border:1px solid black;
+    padding:24px;
+    border-radius:6px;
+    width:387px;
+    display:flex;
+    flex-direction: column;
+    gap:16px;
+}
+.cart-summary .shipping-methods-container{
+    display:flex;
+    flex-direction: column;
+    gap:12px;
+}
+.cart-summary .shipping-methods-container .shipping-method-cell{
+    display:flex;
+    border-radius:4px;
+    width:100%;
+    justify-content: space-between;
+    border:1px solid black;
+    align-items: center;
+    padding:13px 16px;
+    transition: background-color 0.3s ease, outline 0.3s ease, transform 0.2s ease;
+    cursor: pointer;
+}
+.cart-summary .shipping-methods-container .shipping-method-cell:hover {
+    transform: scale(1.01);
+}
+.cart-summary .shipping-methods-container .shipping-method-cell.selected{
+    background-color:#F3F5F7;
+    outline:1px solid black;
+}
+.cart-summary .shipping-methods-container .shipping-method-cell .shipping-method-select-name{
+    display:flex;
+    gap:12px;
+}
+
+.cart-summary .totals{
+    display:flex;
+    flex-direction: column;
+    gap:12px;
+}
+.cart-summary .totals > div{
+    display:flex;
+    justify-content: space-between;
+    padding:13px;
+
+}
+.cart-summary .totals .subtotal{
+    border-bottom:1px solid #bdbdbd ;
+}
+.cart-summary .totals .total{}
+.cart-summary .checkout-button{
+    width:100%;
+    background-color:black;
+    color:white
+}
