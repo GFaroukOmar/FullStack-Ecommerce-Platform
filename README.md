@@ -1,12 +1,12 @@
 # Full-Stack E-Commerce Platform
 
-# 🌐 [VISIT THE PROJECT PORTFOLIO WEBSITE](http://localhost)
+# 🌐 [VISIT THE PROJECT PORTFOLIO WEBSITE]([http://localhost](https://umargdm.netlify.app/ecommerce))
 
 **Explore the complete project presentation, architecture diagrams, database design, development process, and application demonstration.**
 
 ## 🚀 See Live Demo
 
-**[▶ VIEW LIVE DEMO](http://localhost)**
+<!-- **[▶ VIEW LIVE DEMO](http://localhost)** -->
 
 Explore the application in action and discover its storefront, product management, checkout process, and administrative dashboard.
 
