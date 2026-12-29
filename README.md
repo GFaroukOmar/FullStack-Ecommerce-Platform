@@ -6,7 +6,7 @@
 
 ## 🚀 See Live Demo
 
-<!-- **[▶ VIEW LIVE DEMO](http://localhost)** -->
+**[▶ VIEW LIVE DEMO]([http://localhost](https://flexwearecomdemo.netlify.app))**
 
 Explore the application in action and discover its storefront, product management, checkout process, and administrative dashboard.
 
