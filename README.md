@@ -1,12 +1,12 @@
 # Full-Stack E-Commerce Platform
 
-# 🌐 [VISIT THE PROJECT PORTFOLIO WEBSITE]([http://localhost](https://umargdm.netlify.app/ecommerce))
+# 🌐 [VISIT THE PROJECT PORTFOLIO WEBSITE](https://umargdm.netlify.app/ecommerce)
 
 **Explore the complete project presentation, architecture diagrams, database design, development process, and application demonstration.**
 
 ## 🚀 See Live Demo
 
-**[▶ VIEW LIVE DEMO]([http://localhost](https://flexwearecomdemo.netlify.app))**
+**[▶ VIEW LIVE DEMO](https://flexwearecomdemo.netlify.app)**
 
 Explore the application in action and discover its storefront, product management, checkout process, and administrative dashboard.
 
@@ -191,4 +191,4 @@ This repository serves as a public project overview and portfolio reference.
 
 The commercial application's source code, production configuration, customer information, database credentials, and payment secrets are not included in this repository.
 
-For the complete technical presentation, architecture diagrams, and project details, visit the **[Project Portfolio Website](http://localhost)**.
+For the complete technical presentation, architecture diagrams, and project details, visit the **[Project Portfolio Website](https://umargdm.netlify.app/ecommerce)**.
